@@ -1,0 +1,12 @@
+.env
+.claude/
+nba_api/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+api_env/
+dist/
+build/
+*.egg-info/
