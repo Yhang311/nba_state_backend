@@ -84,12 +84,16 @@ def sync_player_career_batch(
     started_at = utc_now()
     success = 0
     failure = 0
-    for player_id in player_ids:
+    player_ids = list(player_ids)
+    total = len(player_ids)
+    for i, player_id in enumerate(player_ids, 1):
         try:
             sync_player_career(player_id, settings=settings)
             success += 1
         except Exception:
             failure += 1
+        if i % 50 == 0 or i == total:
+            print(f"  [{i}/{total}] success={success} failure={failure}")
     with session_scope(settings) as session:
         record_sync_run(
             session,
@@ -113,6 +117,7 @@ def sync_all_player_careers(settings: Settings | None = None) -> tuple[int, int]
             _text(f"SELECT player_id FROM {settings.db_schema}.players ORDER BY player_id")
         )
         player_ids = [row[0] for row in result.fetchall()]
+    print(f"Syncing career data for {len(player_ids)} players...")
     return sync_player_career_batch(player_ids, settings)
 
 
